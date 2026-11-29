@@ -1204,7 +1204,7 @@ export default function AdminDashboard() {
 
   const financeTotalMoneyIn = financeIncome + financeOwnerContributions;
 
-  const financeOutflows = transaction
+  const financeOutflows = financeTransactions
     .filter((transaction) =>
       ['expense', 'ad_spend', 'owner_draw', 'tax_payment', 'other'].includes(
         transaction.transaction_type
