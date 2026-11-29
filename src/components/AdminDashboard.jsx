@@ -2279,140 +2279,48 @@ export default function AdminDashboard() {
 
       <div
         style={{
-          display: 'flex',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))',
           gap: '8px',
           marginBottom: '20px',
-          borderBottom:
-            '2px solid #e2e8f0',
-          paddingBottom: '10px'
+          borderBottom: '2px solid #e2e8f0',
+          paddingBottom: '12px',
+          width: '100%',
+          boxSizing: 'border-box'
         }}
       >
-        <button
-          onClick={() =>
-            setActiveTab(
-              'bookings'
-            )
-          }
-          style={{
-            background:
-              activeTab ===
-              'bookings'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'bookings'
-                ? 'white'
-                : '#475569',
-            border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
-            cursor: 'pointer',
-            fontSize: '13px'
-          }}
-        >
-          📋 Bookings &
-          Management
-        </button>
-
-        <button
-          onClick={() =>
-            setActiveTab(
-              'analytics'
-            )
-          }
-          style={{
-            background:
-              activeTab ===
-              'analytics'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'analytics'
-                ? 'white'
-                : '#475569',
-            border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
-            cursor: 'pointer',
-            fontSize: '13px'
-          }}
-        >
-          📊 Traffic &
-          Analytics
-        </button>
-
-        <button
-          onClick={() =>
-            setActiveTab(
-              'finance'
-            )
-          }
-          style={{
-            background:
-              activeTab ===
-              'finance'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'finance'
-                ? 'white'
-                : '#475569',
-            border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
-            cursor: 'pointer',
-            fontSize: '13px'
-          }}
-        >
-          💰 Business Finance
-        </button>
-
-        <button
-          onClick={() =>
-            setActiveTab(
-              'funnel'
-            )
-          }
-          style={{
-            background:
-              activeTab ===
-              'funnel'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'funnel'
-                ? 'white'
-                : '#475569',
-            border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
-            cursor: 'pointer',
-            fontSize: '13px'
-          }}
-        >
-          📉 Funnel &
-          Drop-Offs
-        </button>
+        {[
+          ['bookings', '📋 Bookings & Management'],
+          ['analytics', '📊 Traffic & Analytics'],
+          ['finance', '💰 Business Finance'],
+          ['funnel', '📉 Funnel & Drop-Offs']
+        ].map(([tab, label]) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            aria-pressed={activeTab === tab}
+            style={{
+              width: '100%',
+              minWidth: 0,
+              minHeight: '46px',
+              boxSizing: 'border-box',
+              background: activeTab === tab ? '#0f172a' : '#f1f5f9',
+              color: activeTab === tab ? 'white' : '#475569',
+              border: activeTab === tab ? '2px solid #0f172a' : '1px solid #e2e8f0',
+              padding: '10px 8px',
+              borderRadius: '8px',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              fontSize: '12px',
+              lineHeight: 1.25,
+              whiteSpace: 'normal',
+              overflowWrap: 'anywhere'
+            }}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {/* ========================================================
