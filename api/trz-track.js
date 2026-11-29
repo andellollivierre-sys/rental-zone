@@ -19,7 +19,9 @@ const ALLOWED_EVENTS = new Set([
   'share_facebook_clicked', 'share_native_clicked',
   'share_native_completed', 'share_native_failed',
   'share_whatsapp_clicked', 'share_x_clicked',
-  'whatsapp_channel_clicked'
+  'whatsapp_channel_clicked',
+  'guide_library_view', 'guide_card_click', 'guide_view',
+  'guide_cta_click', 'guide_whatsapp_click'
 ]);
 
 function getClientIp(req) {
