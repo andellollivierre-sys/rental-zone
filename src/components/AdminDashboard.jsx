@@ -1202,13 +1202,22 @@ export default function AdminDashboard() {
     .filter(isOwnerContribution)
     .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
-  const financeTotalMoneyIn = financeIncome + financeOwnerContributions;
+  // Owner-funded expenses are recorded for bookkeeping, but they did not
+  // use company cash and must not reduce the company's available balance.
+  const isOwnerFundedExpense = (transaction) =>
+    ['expense', 'ad_spend'].includes(transaction.transaction_type) &&
+    ['owner paid personally', 'paid personally by owner'].includes(
+      String(transaction.payment_method || '').trim().toLowerCase()
+    );
 
+  // Owner contributions and owner-paid expenses are tracked separately.
+  // Neither changes the company's cash balance because the money never
+  // entered or left the company.
   const financeOutflows = financeTransactions
     .filter((transaction) =>
       ['expense', 'ad_spend', 'owner_draw', 'tax_payment', 'other'].includes(
         transaction.transaction_type
-      )
+      ) && !isOwnerFundedExpense(transaction)
     )
     .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
@@ -1224,7 +1233,7 @@ export default function AdminDashboard() {
     .filter((transaction) => transaction.transaction_type === 'tax_payment')
     .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
-  const financeNetRecorded = financeTotalMoneyIn - financeOutflows;
+  const financeNetRecorded = financeIncome - financeOutflows;
 
   const financeTaxDeductible = financeTransactions
     .filter((transaction) => transaction.is_tax_deductible)
@@ -2877,7 +2886,7 @@ export default function AdminDashboard() {
                 color: '#64748b'
               }}
             >
-              Owner contributions are funding, not sales income. Record them as Income with the category exactly “Owner Contribution”; they are shown separately and included in net recorded movement. Booking reserves remain separate allocations and are not automatically duplicated as cash expenses.
+              Record owner funding as Income with category “Owner Contribution”. For an expense paid personally by the owner, record the expense and set Payment Method to “Owner Paid Personally”. Both remain visible in the books but are excluded from the company cash balance because company funds were not used. Net Recorded shows company income less company-paid outflows. Booking reserves remain separate allocations.
             </p>
           </div>
 
@@ -2985,6 +2994,7 @@ export default function AdminDashboard() {
                     type={type}
                     min={field === 'amount' ? '0.01' : undefined}
                     step={field === 'amount' ? '0.01' : undefined}
+                    placeholder={field === 'payment_method' ? 'e.g. Owner Paid Personally' : undefined}
                     value={financeForm[field]}
                     onChange={(e) =>
                       handleFinanceFormChange(field, e.target.value)
