@@ -13,6 +13,11 @@ const EVENT_LABELS = {
   booking_submitted: 'Booking submitted',
   promo_booking_submitted: 'Promo booking submitted',
   whatsapp_clicked: 'WhatsApp clicks',
+  guide_library_view: 'Guide library views',
+  guide_card_click: 'Guide card clicks',
+  guide_view: 'Guide views',
+  guide_cta_click: 'Guide rental / booking clicks',
+  guide_whatsapp_click: 'Guide WhatsApp enquiries',
 };
 
 const money = (value) =>
@@ -212,6 +217,48 @@ export default function FunnelAnalytics() {
       String(data.sessions.size),
       String(data.events),
       [...data.actions].sort().join(', ')
+    ])
+    .sort((a, b) => Number(b[1]) - Number(a[1]));
+
+  // Guide-level engagement and same-session booking attribution.
+  const guideGroups = {};
+  events.forEach((event) => {
+    const path = String(event.page || '').split(/[?#]/)[0];
+    if (!/^\\/articles\\/[^/]+\\/?$/.test(path)) return;
+    if (!guideGroups[path]) {
+      guideGroups[path] = {
+        readers: new Set(),
+        ctaClicks: new Set(),
+        whatsapp: new Set(),
+        bookingStarts: new Set(),
+        submissions: new Set(),
+      };
+    }
+    const group = guideGroups[path];
+    if (!event.session_id) return;
+    if (event.event === 'guide_view') group.readers.add(event.session_id);
+    if (event.event === 'guide_cta_click') group.ctaClicks.add(event.session_id);
+    if (event.event === 'guide_whatsapp_click') group.whatsapp.add(event.session_id);
+  });
+
+  Object.values(guideGroups).forEach((group) => {
+    events.forEach((event) => {
+      if (!event.session_id || !group.readers.has(event.session_id)) return;
+      if (event.event === 'booking_started') group.bookingStarts.add(event.session_id);
+      if (['booking_submitted', 'promo_booking_submitted'].includes(event.event)) {
+        group.submissions.add(event.session_id);
+      }
+    });
+  });
+
+  const guideRows = Object.entries(guideGroups)
+    .map(([page, group]) => [
+      page,
+      String(group.readers.size),
+      String(group.ctaClicks.size),
+      String(group.whatsapp.size),
+      String(group.bookingStarts.size),
+      String(group.submissions.size),
     ])
     .sort((a, b) => Number(b[1]) - Number(a[1]));
 
@@ -491,6 +538,23 @@ export default function FunnelAnalytics() {
           rows={pageRows}
           emptyMessage="No page-level tracking data recorded."
         />
+      </section>
+
+      <section style={panelStyle}>
+        <h3 style={{ margin: '0 0 6px', fontSize: 16 }}>
+          Guide performance
+        </h3>
+        <p style={{ margin: '0 0 14px', color: '#64748b', fontSize: 12 }}>
+          Unique non-test sessions by guide. Booking starts and submissions are same-session assists after a guide view; they are not proof that the guide caused the booking.
+        </p>
+        <DataTable
+          headers={['Guide page', 'Readers', 'CTA clicks', 'WhatsApp enquiries', 'Booking starts', 'Booking submissions']}
+          rows={guideRows}
+          emptyMessage="No guide tracking events recorded yet. New guide visits will appear here."
+        />
+        <p style={{ color: '#64748b', fontSize: 11, margin: '12px 0 0' }}>
+          Search impressions, Google search clicks, search queries and average position are not included here. Those metrics require Google Search Console data.
+        </p>
       </section>
 
       <section style={panelStyle}>
