@@ -224,7 +224,7 @@ export default function FunnelAnalytics() {
   const guideGroups = {};
   events.forEach((event) => {
     const path = String(event.page || '').split(/[?#]/)[0];
-    if (!/^\\/articles\\/[^/]+\\/?$/.test(path)) return;
+    if (!/^\/articles\/[^/]+\/?$/.test(path)) return;
     if (!guideGroups[path]) {
       guideGroups[path] = {
         readers: new Set(),
