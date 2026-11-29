@@ -66,5 +66,6 @@
     playButton.addEventListener('click',()=>{if(!('speechSynthesis'in window)){status.textContent='Audio playback is not supported by this browser.';return}if(window.speechSynthesis.speaking&&!paused){window.speechSynthesis.pause();paused=true;playButton.textContent='▶ Resume audio';status.textContent='Paused';return}if(paused){window.speechSynthesis.resume();paused=false;playButton.textContent='Ⅱ Pause audio';status.textContent='Reading article aloud…';return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(document.getElementById('article-content').innerText);u.lang='en-TT';u.rate=.96;u.onstart=()=>{playButton.textContent='Ⅱ Pause audio';stopButton.hidden=false;status.textContent='Reading article aloud…'};u.onend=resetAudio;u.onerror=resetAudio;window.speechSynthesis.speak(u)});
     stopButton.addEventListener('click',()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();resetAudio()});window.addEventListener('pagehide',()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel()});document.getElementById('year').textContent=new Date().getFullYear();
   </script>
+  <script src="/guide-tracker.js" defer></script>
 </body>
 </html>
