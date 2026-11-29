@@ -1188,13 +1188,23 @@ export default function AdminDashboard() {
   // BUSINESS FINANCE CALCULATIONS
   // ============================================================
 
+  const isOwnerContribution = (transaction) =>
+    transaction.transaction_type === 'income' &&
+    String(transaction.category || '').trim().toLowerCase() === 'owner contribution';
+
   const financeIncome = financeTransactions
     .filter((transaction) =>
-      transaction.transaction_type === 'income'
+      transaction.transaction_type === 'income' && !isOwnerContribution(transaction)
     )
     .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
-  const financeOutflows = financeTransactions
+  const financeOwnerContributions = financeTransactions
+    .filter(isOwnerContribution)
+    .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
+
+  const financeTotalMoneyIn = financeIncome + financeOwnerContributions;
+
+  const financeOutflows = transaction
     .filter((transaction) =>
       ['expense', 'ad_spend', 'owner_draw', 'tax_payment', 'other'].includes(
         transaction.transaction_type
@@ -1214,7 +1224,7 @@ export default function AdminDashboard() {
     .filter((transaction) => transaction.transaction_type === 'tax_payment')
     .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
-  const financeNetRecorded = financeIncome - financeOutflows;
+  const financeNetRecorded = financeTotalMoneyIn - financeOutflows;
 
   const financeTaxDeductible = financeTransactions
     .filter((transaction) => transaction.is_tax_deductible)
@@ -2867,7 +2877,7 @@ export default function AdminDashboard() {
                 color: '#64748b'
               }}
             >
-              Actual cash transactions are recorded here. Booking reserves remain separate allocations and are not automatically duplicated as cash expenses.
+              Owner contributions are funding, not sales income. Record them as Income with the category exactly “Owner Contribution”; they are shown separately and included in net recorded movement. Booking reserves remain separate allocations and are not automatically duplicated as cash expenses.
             </p>
           </div>
 
@@ -2879,7 +2889,8 @@ export default function AdminDashboard() {
             }}
           >
             {[
-              ['Money In', financeIncome, '#166534'],
+              ['Sales / Other Income', financeIncome, '#166534'],
+              ['Owner Contributions', financeOwnerContributions, '#0369a1'],
               ['Money Out', financeOutflows, '#b91c1c'],
               ['Net Recorded', financeNetRecorded, financeNetRecorded >= 0 ? '#166534' : '#b91c1c'],
               ['Ad Spend', financeAdSpend, '#7c3aed'],
@@ -3227,7 +3238,7 @@ export default function AdminDashboard() {
                               marginTop: '3px'
                             }}
                           >
-                            {transaction.transaction_date} • {transaction.transaction_type.replace('_', ' ')}
+                            {transaction.transaction_date} • {isOwnerContribution(transaction) ? 'owner contribution' : transaction.transaction_type.replace('_', ' ')}
                             {transaction.customer_vendor ? ` • ${transaction.customer_vendor}` : ''}
                           </div>
                           {transaction.description && (
