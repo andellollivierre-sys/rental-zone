@@ -468,6 +468,29 @@ export default function AdminDashboard() {
     }));
   };
 
+  // Owner-funded costs are recorded as an owner contribution paired with
+  // the expense. Store the contribution in the existing income transaction
+  // type, but use a dedicated category so it is never counted as sales.
+  const handleFinanceTypeChange = (value) => {
+    if (value === 'owner_contribution') {
+      setFinanceForm((current) => ({
+        ...current,
+        transaction_type: 'income',
+        category: 'Owner Contribution',
+        description: current.description || 'Personal funds contributed to cover a business expense'
+      }));
+      return;
+    }
+
+    setFinanceForm((current) => ({
+      ...current,
+      transaction_type: value,
+      category: current.category === 'Owner Contribution'
+        ? (value === 'ad_spend' ? 'Facebook Ads' : 'General Expense')
+        : current.category
+    }));
+  };
+
   const handleSaveFinanceTransaction = async (e) => {
     e.preventDefault();
     setFinanceSaving(true);
@@ -1186,9 +1209,17 @@ export default function AdminDashboard() {
   // BUSINESS FINANCE CALCULATIONS
   // ============================================================
 
+  const financeOwnerContributions = financeTransactions
+    .filter((transaction) =>
+      transaction.transaction_type === 'income' &&
+      transaction.category === 'Owner Contribution'
+    )
+    .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
+
   const financeIncome = financeTransactions
     .filter((transaction) =>
-      transaction.transaction_type === 'income'
+      transaction.transaction_type === 'income' &&
+      transaction.category !== 'Owner Contribution'
     )
     .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
@@ -1212,7 +1243,8 @@ export default function AdminDashboard() {
     .filter((transaction) => transaction.transaction_type === 'tax_payment')
     .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
-  const financeNetRecorded = financeIncome - financeOutflows;
+  const financeMoneyIn = financeIncome + financeOwnerContributions;
+  const financeNetRecorded = financeMoneyIn - financeOutflows;
 
   const financeTaxDeductible = financeTransactions
     .filter((transaction) => transaction.is_tax_deductible)
@@ -2826,7 +2858,7 @@ export default function AdminDashboard() {
                 color: '#64748b'
               }}
             >
-              Actual cash transactions are recorded here. Booking reserves remain separate allocations and are not automatically duplicated as cash expenses.
+              Record sales separately from owner funding. If you personally pay a business expense, record an Owner Contribution for the same amount as the expense so the source of funds is visible and business cash is not shown as paying it.
             </p>
           </div>
 
@@ -2838,7 +2870,9 @@ export default function AdminDashboard() {
             }}
           >
             {[
-              ['Money In', financeIncome, '#166534'],
+              ['Money In', financeMoneyIn, '#166534'],
+              ['Sales Income', financeIncome, '#166534'],
+              ['Owner Contributions', financeOwnerContributions, '#0369a1'],
               ['Money Out', financeOutflows, '#b91c1c'],
               ['Net Recorded', financeNetRecorded, financeNetRecorded >= 0 ? '#166534' : '#b91c1c'],
               ['Ad Spend', financeAdSpend, '#7c3aed'],
@@ -2964,10 +2998,8 @@ export default function AdminDashboard() {
                   Transaction Type
                 </label>
                 <select
-                  value={financeForm.transaction_type}
-                  onChange={(e) =>
-                    handleFinanceFormChange('transaction_type', e.target.value)
-                  }
+                  value={financeForm.category === 'Owner Contribution' && financeForm.transaction_type === 'income' ? 'owner_contribution' : financeForm.transaction_type}
+                  onChange={(e) => handleFinanceTypeChange(e.target.value)}
                   style={{
                     width: '100%',
                     padding: '9px',
@@ -2976,7 +3008,8 @@ export default function AdminDashboard() {
                     fontSize: '13px'
                   }}
                 >
-                  <option value="income">Income</option>
+                  <option value="income">Sales Income</option>
+                  <option value="owner_contribution">Owner Contribution (personal funds)</option>
                   <option value="expense">Expense</option>
                   <option value="ad_spend">Ad Spend</option>
                   <option value="owner_draw">Owner Draw</option>
@@ -3149,7 +3182,8 @@ export default function AdminDashboard() {
                 }}
               >
                 {financeTransactions.map((transaction) => {
-                  const isIncome = transaction.transaction_type === 'income';
+                  const isOwnerContribution = transaction.transaction_type === 'income' && transaction.category === 'Owner Contribution';
+                  const isIncome = transaction.transaction_type === 'income' && !isOwnerContribution;
 
                   return (
                     <div
@@ -3186,7 +3220,7 @@ export default function AdminDashboard() {
                               marginTop: '3px'
                             }}
                           >
-                            {transaction.transaction_date} • {transaction.transaction_type.replace('_', ' ')}
+                            {transaction.transaction_date} • {isOwnerContribution ? 'owner contribution' : transaction.transaction_type.replace('_', ' ')}
                             {transaction.customer_vendor ? ` • ${transaction.customer_vendor}` : ''}
                           </div>
                           {transaction.description && (
@@ -3217,11 +3251,11 @@ export default function AdminDashboard() {
                         <div style={{ textAlign: 'right' }}>
                           <strong
                             style={{
-                              color: isIncome ? '#166534' : '#b91c1c',
+                              color: (isIncome || isOwnerContribution) ? '#166534' : '#b91c1c',
                               fontSize: '14px'
                             }}
                           >
-                            {isIncome ? '+' : '-'}TT${Number(transaction.amount || 0).toFixed(2)}
+                            {(isIncome || isOwnerContribution) ? '+' : '-'}TT${Number(transaction.amount || 0).toFixed(2)}
                           </strong>
                           <br />
                           <button
