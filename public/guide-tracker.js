@@ -2,8 +2,8 @@
   'use strict';
 
   var path = window.location.pathname || '/';
-  var isLibrary = path.replace(/\\/+$/, '') === '/articles';
-  var isGuide = /^\\/articles\\/[^/]+\\/?$/.test(path);
+  var isLibrary = path.replace(/\/+$/, '') === '/articles';
+  var isGuide = /^\/articles\/[^/]+\/?$/.test(path);
   if (!isLibrary && !isGuide) return;
 
   function makeId() {
@@ -45,7 +45,7 @@
         else if (refHost.indexOf('instagram.') !== -1) { source = 'instagram'; medium = 'organic_social'; }
         else if (refHost.indexOf('blogger.') !== -1 || refHost.indexOf('blogspot.') !== -1) { source = 'blogger'; medium = 'referral'; }
         else if (refHost.indexOf('chatgpt.') !== -1) { source = 'chatgpt'; medium = 'referral'; }
-        else { source = refHost.replace(/^www\\./, ''); medium = 'referral'; }
+        else { source = refHost.replace(/^www\./, ''); medium = 'referral'; }
       }
     } catch (error) {}
   }
@@ -112,7 +112,7 @@
     }
 
     if (isLibrary && href.origin === window.location.origin &&
-        /^\\/articles\\/[^/]+\\/?$/.test(href.pathname)) {
+        /^\/articles\/[^/]+\/?$/.test(href.pathname)) {
       send('guide_card_click');
     }
   }, true);
