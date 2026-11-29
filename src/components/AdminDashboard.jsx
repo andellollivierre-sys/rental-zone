@@ -2287,12 +2287,14 @@ export default function AdminDashboard() {
 
       <div
         style={{
-          display: 'flex',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))',
           gap: '8px',
           marginBottom: '20px',
-          borderBottom:
-            '2px solid #e2e8f0',
-          paddingBottom: '10px'
+          borderBottom: '2px solid #e2e8f0',
+          paddingBottom: '12px',
+          width: '100%',
+          boxSizing: 'border-box'
         }}
       >
         <button
