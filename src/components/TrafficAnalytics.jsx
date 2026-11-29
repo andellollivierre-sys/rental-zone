@@ -115,7 +115,7 @@ export default function TrafficAnalytics() {
     const devices = {};
     const daily = {};
     starts.forEach((item) => {
-      const source = sourceLabel(item.utm_source || item.source || item.referrer);
+      const source = sourceLabel(item.utm_source || item.source || 'direct');
       const medium = mediumLabel(item.utm_medium);
       sources[source] = (sources[source] || 0) + 1;
       mediums[medium] = (mediums[medium] || 0) + 1;
@@ -189,7 +189,7 @@ export default function TrafficAnalytics() {
       <div style={{ ...cardStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
         <div>
           <h3 style={{ margin: 0, color: '#0f172a', fontSize: '17px' }}>Website Traffic & Growth</h3>
-          <p style={{ margin: '5px 0 0', color: '#64748b', fontSize: '12px' }}>First-party visitor events recorded by the TRZ website in Supabase. Test-flagged events excluded.</p>
+          <p style={{ margin: '5px 0 0', color: '#64748b', fontSize: '12px' }}>First-party visitor events recorded by the TRZ website in Supabase. Test-flagged events excluded. This measures visits on the TRZ website; external article reads are not counted unless the reader clicks through to TRZ.</p>
         </div>
         <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
           {[7, 30, 90].map((days) => (
