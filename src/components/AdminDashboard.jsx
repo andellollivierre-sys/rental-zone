@@ -2243,144 +2243,98 @@ export default function AdminDashboard() {
       </div>
 
       {/* ========================================================
-          TAB SWITCHER
+          TAB SWITCHER — RESPONSIVE
+          Four across when space allows; two columns on phones.
       ======================================================== */}
 
       <div
         style={{
-          display: 'flex',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
           gap: '8px',
           marginBottom: '20px',
-          borderBottom:
-            '2px solid #e2e8f0',
+          borderBottom: '2px solid #e2e8f0',
           paddingBottom: '10px'
         }}
       >
         <button
-          onClick={() =>
-            setActiveTab(
-              'bookings'
-            )
-          }
+          onClick={() => setActiveTab('bookings')}
           style={{
-            background:
-              activeTab ===
-              'bookings'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'bookings'
-                ? 'white'
-                : '#475569',
+            background: activeTab === 'bookings' ? '#0f172a' : '#f1f5f9',
+            color: activeTab === 'bookings' ? 'white' : '#475569',
             border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
+            padding: '10px 8px',
+            borderRadius: '8px',
+            fontWeight: 'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '13px',
+            lineHeight: 1.25,
+            minHeight: '48px',
+            width: '100%',
+            textAlign: 'center'
           }}
         >
-          📋 Bookings &
-          Management
+          📋 Bookings & Management
         </button>
 
         <button
-          onClick={() =>
-            setActiveTab(
-              'analytics'
-            )
-          }
+          onClick={() => setActiveTab('analytics')}
           style={{
-            background:
-              activeTab ===
-              'analytics'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'analytics'
-                ? 'white'
-                : '#475569',
+            background: activeTab === 'analytics' ? '#0f172a' : '#f1f5f9',
+            color: activeTab === 'analytics' ? 'white' : '#475569',
             border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
+            padding: '10px 8px',
+            borderRadius: '8px',
+            fontWeight: 'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '13px',
+            lineHeight: 1.25,
+            minHeight: '48px',
+            width: '100%',
+            textAlign: 'center'
           }}
         >
-          📊 Traffic &
-          Analytics
+          📊 Traffic & Analytics
         </button>
 
         <button
-          onClick={() =>
-            setActiveTab(
-              'finance'
-            )
-          }
+          onClick={() => setActiveTab('finance')}
           style={{
-            background:
-              activeTab ===
-              'finance'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'finance'
-                ? 'white'
-                : '#475569',
+            background: activeTab === 'finance' ? '#0f172a' : '#f1f5f9',
+            color: activeTab === 'finance' ? 'white' : '#475569',
             border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
+            padding: '10px 8px',
+            borderRadius: '8px',
+            fontWeight: 'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '13px',
+            lineHeight: 1.25,
+            minHeight: '48px',
+            width: '100%',
+            textAlign: 'center'
           }}
         >
           💰 Business Finance
         </button>
 
         <button
-          onClick={() =>
-            setActiveTab(
-              'funnel'
-            )
-          }
+          onClick={() => setActiveTab('funnel')}
           style={{
-            background:
-              activeTab ===
-              'funnel'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'funnel'
-                ? 'white'
-                : '#475569',
+            background: activeTab === 'funnel' ? '#0f172a' : '#f1f5f9',
+            color: activeTab === 'funnel' ? 'white' : '#475569',
             border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
+            padding: '10px 8px',
+            borderRadius: '8px',
+            fontWeight: 'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '13px',
+            lineHeight: 1.25,
+            minHeight: '48px',
+            width: '100%',
+            textAlign: 'center'
           }}
         >
-          📉 Funnel &
-          Drop-Offs
+          📉 Funnel & Drop-Offs
         </button>
       </div>
 
