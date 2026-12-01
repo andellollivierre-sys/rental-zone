@@ -2248,7 +2248,8 @@ export default function AdminDashboard() {
 
       <div
         style={{
-          display: 'flex',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))',
           gap: '8px',
           marginBottom: '20px',
           borderBottom:
@@ -2274,14 +2275,21 @@ export default function AdminDashboard() {
                 ? 'white'
                 : '#475569',
             border: 'none',
-            padding:
-              '8px 16px',
+            padding: '8px 8px',
+            width: '100%',
+            minWidth: 0,
+            minHeight: '48px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            lineHeight: 1.25,
             borderRadius:
               '8px',
             fontWeight:
               'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '12px'
           }}
         >
           📋 Bookings &
@@ -2306,14 +2314,21 @@ export default function AdminDashboard() {
                 ? 'white'
                 : '#475569',
             border: 'none',
-            padding:
-              '8px 16px',
+            padding: '8px 8px',
+            width: '100%',
+            minWidth: 0,
+            minHeight: '48px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            lineHeight: 1.25,
             borderRadius:
               '8px',
             fontWeight:
               'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '12px'
           }}
         >
           📊 Traffic &
@@ -2338,14 +2353,21 @@ export default function AdminDashboard() {
                 ? 'white'
                 : '#475569',
             border: 'none',
-            padding:
-              '8px 16px',
+            padding: '8px 8px',
+            width: '100%',
+            minWidth: 0,
+            minHeight: '48px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            lineHeight: 1.25,
             borderRadius:
               '8px',
             fontWeight:
               'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '12px'
           }}
         >
           💰 Business Finance
@@ -2369,14 +2391,21 @@ export default function AdminDashboard() {
                 ? 'white'
                 : '#475569',
             border: 'none',
-            padding:
-              '8px 16px',
+            padding: '8px 8px',
+            width: '100%',
+            minWidth: 0,
+            minHeight: '48px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            lineHeight: 1.25,
             borderRadius:
               '8px',
             fontWeight:
               'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '12px'
           }}
         >
           📉 Funnel &
