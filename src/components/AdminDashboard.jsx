@@ -2282,160 +2282,117 @@ export default function AdminDashboard() {
       </div>
 
       {/* ========================================================
-          TAB SWITCHER
+          TAB SWITCHER — VERTICAL NAVIGATION
       ======================================================== */}
 
       <div
         style={{
           display: 'flex',
-          gap: '8px',
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          gap: '9px',
+          width: '100%',
+          maxWidth: '380px',
           marginBottom: '20px',
-          borderBottom:
-            '2px solid #e2e8f0',
-          paddingBottom: '10px'
+          padding: '12px',
+          background: '#f8fafc',
+          border: '1px solid #e2e8f0',
+          borderRadius: '14px'
         }}
       >
         <button
-          onClick={() =>
-            setActiveTab(
-              'bookings'
-            )
-          }
+          onClick={() => setActiveTab('bookings')}
           style={{
-            background:
-              activeTab ===
-              'bookings'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'bookings'
-                ? 'white'
-                : '#475569',
-            border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
+            background: activeTab === 'bookings' ? '#0f172a' : 'white',
+            color: activeTab === 'bookings' ? 'white' : '#334155',
+            border: activeTab === 'bookings' ? '1px solid #0f172a' : '1px solid #e2e8f0',
+            padding: '13px 16px',
+            borderRadius: '10px',
+            fontWeight: 'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '14px',
+            textAlign: 'left',
+            width: '100%',
+            boxShadow: activeTab === 'bookings' ? '0 3px 8px rgba(15,23,42,0.12)' : 'none'
           }}
         >
-          📋 Bookings &
-          Management
+          📋 Bookings & Management
         </button>
 
         <button
           onClick={() => setActiveTab('service-enquiries')}
           style={{
-            background: activeTab === 'service-enquiries' ? '#0f172a' : '#f1f5f9',
-            color: activeTab === 'service-enquiries' ? 'white' : '#475569',
-            border: 'none',
-            padding: '8px 16px',
-            borderRadius: '8px',
+            background: activeTab === 'service-enquiries' ? '#0f172a' : 'white',
+            color: activeTab === 'service-enquiries' ? 'white' : '#334155',
+            border: activeTab === 'service-enquiries' ? '1px solid #0f172a' : '1px solid #e2e8f0',
+            padding: '13px 16px',
+            borderRadius: '10px',
             fontWeight: 'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '14px',
+            textAlign: 'left',
+            width: '100%',
+            boxShadow: activeTab === 'service-enquiries' ? '0 3px 8px rgba(15,23,42,0.12)' : 'none'
           }}
         >
           🧾 Service Enquiries
         </button>
 
         <button
-          onClick={() =>
-            setActiveTab(
-              'analytics'
-            )
-          }
+          onClick={() => setActiveTab('analytics')}
           style={{
-            background:
-              activeTab ===
-              'analytics'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'analytics'
-                ? 'white'
-                : '#475569',
-            border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
+            background: activeTab === 'analytics' ? '#0f172a' : 'white',
+            color: activeTab === 'analytics' ? 'white' : '#334155',
+            border: activeTab === 'analytics' ? '1px solid #0f172a' : '1px solid #e2e8f0',
+            padding: '13px 16px',
+            borderRadius: '10px',
+            fontWeight: 'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '14px',
+            textAlign: 'left',
+            width: '100%',
+            boxShadow: activeTab === 'analytics' ? '0 3px 8px rgba(15,23,42,0.12)' : 'none'
           }}
         >
-          📊 Traffic &
-          Analytics
+          📊 Traffic & Analytics
         </button>
 
         <button
-          onClick={() =>
-            setActiveTab(
-              'finance'
-            )
-          }
+          onClick={() => setActiveTab('finance')}
           style={{
-            background:
-              activeTab ===
-              'finance'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'finance'
-                ? 'white'
-                : '#475569',
-            border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
+            background: activeTab === 'finance' ? '#0f172a' : 'white',
+            color: activeTab === 'finance' ? 'white' : '#334155',
+            border: activeTab === 'finance' ? '1px solid #0f172a' : '1px solid #e2e8f0',
+            padding: '13px 16px',
+            borderRadius: '10px',
+            fontWeight: 'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '14px',
+            textAlign: 'left',
+            width: '100%',
+            boxShadow: activeTab === 'finance' ? '0 3px 8px rgba(15,23,42,0.12)' : 'none'
           }}
         >
           💰 Business Finance
         </button>
 
         <button
-          onClick={() =>
-            setActiveTab(
-              'funnel'
-            )
-          }
+          onClick={() => setActiveTab('funnel')}
           style={{
-            background:
-              activeTab ===
-              'funnel'
-                ? '#0f172a'
-                : '#f1f5f9',
-            color:
-              activeTab ===
-              'funnel'
-                ? 'white'
-                : '#475569',
-            border: 'none',
-            padding:
-              '8px 16px',
-            borderRadius:
-              '8px',
-            fontWeight:
-              'bold',
+            background: activeTab === 'funnel' ? '#0f172a' : 'white',
+            color: activeTab === 'funnel' ? 'white' : '#334155',
+            border: activeTab === 'funnel' ? '1px solid #0f172a' : '1px solid #e2e8f0',
+            padding: '13px 16px',
+            borderRadius: '10px',
+            fontWeight: 'bold',
             cursor: 'pointer',
-            fontSize: '13px'
+            fontSize: '14px',
+            textAlign: 'left',
+            width: '100%',
+            boxShadow: activeTab === 'funnel' ? '0 3px 8px rgba(15,23,42,0.12)' : 'none'
           }}
         >
-          📉 Funnel &
-          Drop-Offs
+          📉 Funnel & Drop-Offs
         </button>
       </div>
 
