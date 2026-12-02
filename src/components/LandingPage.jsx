@@ -309,6 +309,97 @@ export default function LandingPage() {
   };
 
   /*
+   * Exit-recovery prompts. These reuse the existing intent modal,
+   * preserve the active-promotion content, and fire only once per tab session.
+   */
+  const exitRecoveryTriggeredRef = useRef(false);
+
+  const triggerExitRecovery = (trigger) => {
+    if (exitRecoveryTriggeredRef.current || showBookingPopup || showAvailabilityModal || promoLoading) return;
+    if (sessionStorage.getItem('trz_exit_recovery_seen') === 'true') return;
+
+    exitRecoveryTriggeredRef.current = true;
+    sessionStorage.setItem('trz_exit_recovery_seen', 'true');
+    setExpandedPopupSection(null);
+    setShowBookingPopup(true);
+    trackTrzEvent('exit_recovery_popup_opened', {
+      trigger,
+      popup_type: promoIsActive ? 'promotional_exit_recovery' : 'exit_recovery',
+      offer_price: promoIsActive ? publicPrice : null,
+      offer_hours: promoIsActive ? publicHours : null
+    });
+  };
+
+  useEffect(() => {
+    let idleTimer;
+    let previousScrollY = window.scrollY;
+    let scrollArmed = previousScrollY > 180;
+    let wasHidden = false;
+    let backPromptUsed = false;
+
+    const resetIdleTimer = () => {
+      window.clearTimeout(idleTimer);
+      if (!exitRecoveryTriggeredRef.current && !showBookingPopup && !showAvailabilityModal) {
+        idleTimer = window.setTimeout(() => triggerExitRecovery('inactivity'), 45000);
+      }
+    };
+
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      if (currentY > 180) scrollArmed = true;
+      if (scrollArmed && previousScrollY - currentY >= 24 && currentY > 40) {
+        triggerExitRecovery('scroll_up');
+        scrollArmed = false;
+      }
+      previousScrollY = currentY;
+      resetIdleTimer();
+    };
+
+    const handleMouseOut = (event) => {
+      if (event.relatedTarget == null && event.clientY <= 0) {
+        triggerExitRecovery('desktop_mouse_exit');
+      }
+    };
+
+    const handlePopState = () => {
+      if (!backPromptUsed) {
+        backPromptUsed = true;
+        triggerExitRecovery('browser_back');
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        wasHidden = true;
+      } else if (wasHidden) {
+        wasHidden = false;
+        triggerExitRecovery('tab_return');
+        resetIdleTimer();
+      }
+    };
+
+    const activityEvents = ['pointerdown', 'touchstart', 'keydown'];
+    activityEvents.forEach((eventName) => window.addEventListener(eventName, resetIdleTimer, { passive: true }));
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('mouseout', handleMouseOut);
+    window.addEventListener('popstate', handlePopState);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    // One Back press can show recovery; a second Back press remains free to leave.
+    window.history.pushState({ trzExitRecovery: true }, '', window.location.href);
+    resetIdleTimer();
+
+    return () => {
+      window.clearTimeout(idleTimer);
+      activityEvents.forEach((eventName) => window.removeEventListener(eventName, resetIdleTimer));
+      window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('mouseout', handleMouseOut);
+      window.removeEventListener('popstate', handlePopState);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [showBookingPopup, showAvailabilityModal, promoLoading]);
+
+  /*
    * Maintain the actual promotion expiry countdown.
    *
    * This is NOT the visitor popup countdown.
