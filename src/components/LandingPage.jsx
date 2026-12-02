@@ -1119,7 +1119,17 @@ export default function LandingPage() {
                   textAlign: 'center',
                   boxSizing: 'border-box'
                 }}
-              >🔥 Get This Promotional Offer</a>
+              >
+                <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                  <span>🔥 Get This Promotional Offer</span>
+                  {promoExpirySeconds !== null && (
+                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.1 }}>
+                      <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', color: '#fed7aa' }}>OFFER ENDS IN</span>
+                      <span aria-live="off" style={{ fontSize: 22, fontWeight: 900, letterSpacing: '0.08em', fontVariantNumeric: 'tabular-nums', color: '#ffffff' }}>{formatCountdown(promoExpirySeconds)}</span>
+                    </span>
+                  )}
+                </span>
+              </a>
             ) : (
               <a
                 href="#availability-check"
