@@ -313,6 +313,7 @@ export default function LandingPage() {
    * preserve the active-promotion content, and fire only once per tab session.
    */
   const exitRecoveryTriggeredRef = useRef(false);
+  const exitRecoveryBlockedRef = useRef(false);
 
   const triggerExitRecovery = (trigger) => {
     if (exitRecoveryTriggeredRef.current || showBookingPopup || showAvailabilityModal || promoLoading) return;
@@ -329,6 +330,9 @@ export default function LandingPage() {
       offer_hours: promoIsActive ? publicHours : null
     });
   };
+  exitRecoveryBlockedRef.current = showBookingPopup || showAvailabilityModal || promoLoading;
+  const triggerExitRecoveryRef = useRef(null);
+  triggerExitRecoveryRef.current = triggerExitRecovery;
 
   useEffect(() => {
     let idleTimer;
@@ -339,8 +343,8 @@ export default function LandingPage() {
 
     const resetIdleTimer = () => {
       window.clearTimeout(idleTimer);
-      if (!exitRecoveryTriggeredRef.current && !showBookingPopup && !showAvailabilityModal) {
-        idleTimer = window.setTimeout(() => triggerExitRecovery('inactivity'), 45000);
+      if (!exitRecoveryTriggeredRef.current && !exitRecoveryBlockedRef.current) {
+        idleTimer = window.setTimeout(() => triggerExitRecoveryRef.current?.('inactivity'), 45000);
       }
     };
 
@@ -348,7 +352,7 @@ export default function LandingPage() {
       const currentY = window.scrollY;
       if (currentY > 180) scrollArmed = true;
       if (scrollArmed && previousScrollY - currentY >= 24 && currentY > 40) {
-        triggerExitRecovery('scroll_up');
+        triggerExitRecoveryRef.current?.('scroll_up');
         scrollArmed = false;
       }
       previousScrollY = currentY;
@@ -357,14 +361,14 @@ export default function LandingPage() {
 
     const handleMouseOut = (event) => {
       if (event.relatedTarget == null && event.clientY <= 0) {
-        triggerExitRecovery('desktop_mouse_exit');
+        triggerExitRecoveryRef.current?.('desktop_mouse_exit');
       }
     };
 
     const handlePopState = () => {
       if (!backPromptUsed) {
         backPromptUsed = true;
-        triggerExitRecovery('browser_back');
+        triggerExitRecoveryRef.current?.('browser_back');
       }
     };
 
@@ -373,7 +377,7 @@ export default function LandingPage() {
         wasHidden = true;
       } else if (wasHidden) {
         wasHidden = false;
-        triggerExitRecovery('tab_return');
+        triggerExitRecoveryRef.current?.('tab_return');
         resetIdleTimer();
       }
     };
@@ -397,7 +401,7 @@ export default function LandingPage() {
       window.removeEventListener('popstate', handlePopState);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [showBookingPopup, showAvailabilityModal, promoLoading]);
+  }, []);
 
   /*
    * Maintain the actual promotion expiry countdown.
