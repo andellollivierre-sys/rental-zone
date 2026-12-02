@@ -1098,6 +1098,17 @@ export default function LandingPage() {
               </div>
             )}
 
+            <style>{`
+              @keyframes trzPromoButtonPulse {
+                0%, 78%, 100% { background-color: #0f172a; box-shadow: 0 0 0 rgba(37, 99, 235, 0); }
+                86% { background-color: #1d4ed8; box-shadow: 0 0 18px rgba(37, 99, 235, 0.42); }
+                93% { background-color: #0f172a; box-shadow: 0 0 0 rgba(37, 99, 235, 0); }
+              }
+              .trz-promo-button-pulse { animation: trzPromoButtonPulse 6s ease-in-out infinite; }
+              @media (prefers-reduced-motion: reduce) {
+                .trz-promo-button-pulse { animation: none; }
+              }
+            `}</style>
             {promoIsActive ? (
               <a
                 href="#availability-check"
@@ -1106,6 +1117,7 @@ export default function LandingPage() {
                   handlePromotionalBookClick();
                   setShowAvailabilityModal(true);
                 }}
+                className="trz-promo-button-pulse"
                 style={{
                   display: 'block',
                   width: '100%',
