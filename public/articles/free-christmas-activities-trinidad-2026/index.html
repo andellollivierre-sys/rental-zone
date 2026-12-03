@@ -44,7 +44,7 @@
   <div><span class="promo-tag">The Rental Zone TT · Rental offer</span><h3>Make the children's Christmas lime extra fun</h3><p>Spider-Man Combo Bouncer with bouncing area, climbing wall and wet or dry slide. Up to 8 children at a time.</p><a href="https://wa.me/18682810670?text=Hi%2C%20I%27d%20like%20to%20check%20the%20Spider-Man%20Combo%20Bouncer%20availability.">Check rental availability</a></div>
 </div>
 <div class="article-body">
-<div class="listen"><button id="play-audio" type="button">▶ Play article</button><span class="listen-status" id="audio-status" aria-live="polite">Prefer listening? Hear the full article read aloud.</span></div>
+<div class="listen"><button id="play-audio" type="button">▶ Play article</button><button id="pause-audio" type="button" disabled>Ⅱ Pause</button><span class="listen-status" id="audio-status" aria-live="polite">Prefer listening? Hear the full article read aloud.</span></div>
 <div id="article-copy">
 <p>Christmas in Trinidad and Tobago is a time for parang, family gatherings, Christmas lights, food and getting out to enjoy the festive atmosphere.</p>
 <p>But not every family wants to spend a lot of money just to enjoy the season. If you're looking for free Christmas activities in Trinidad, there are options worth checking out this December.</p>
@@ -54,8 +54,8 @@
 <p>One festive activity taking place this month is 22 Days of Christmas Magic at the National Academy for the Performing Arts (NAPA) in Port of Spain.</p>
 <p>The event runs from December 3 to December 24, 2026, between 3:00 p.m. and 10:00 p.m. It is listed as a free event and includes a Christmas Village with nightly festive programmes and a children's corner featuring Santa's Workshop.</p>
 <p>For families looking for a Christmas outing without an admission fee, this is one to consider.</p>
-<img class="activity-image" src="https://static.wixstatic.com/media/84ec4b_e06b04e876204f9880682109fad3a5de~mv2.png/v1/fill/w_980%2Ch_653%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/84ec4b_e06b04e876204f9880682109fad3a5de~mv2.png" alt="Festive Christmas market in Trinidad with decorated stalls and lights">
-<p class="image-caption">A festive Christmas market atmosphere in Trinidad. Image: <a href="https://www.masxworld.com/top-christmas-markets-in-trinidad" target="_blank" rel="noopener noreferrer">MasXworld</a>.</p>
+<img class="activity-image" src="https://whatson.tt/storage/events/22-days-of-christmas-magic-2026-12-03-e2C63M.jpg" alt="Christmas Begins at NAPA event poster: December 3–24, 2026, free entry, daily village 3–10 pm">
+<p class="image-caption">Official event flyer for Christmas Begins at NAPA. <a href="https://whatson.tt/events/2026/12/22-days-of-christmas-magic-2026-12-03" target="_blank" rel="noopener noreferrer">View event details</a>.</p>
 <div class="family-sketch" role="img" aria-label="Illustration of parents and children enjoying a Christmas outing">
 <svg viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <rect x="0" y="0" width="720" height="220" rx="14" fill="#fff7ed"/>
@@ -127,23 +127,27 @@
 document.getElementById('year').textContent=new Date().getFullYear();
 (function(){
  const playButton=document.getElementById('play-audio');
+ const pauseButton=document.getElementById('pause-audio');
  const status=document.getElementById('audio-status');
  let paused=false;
- function reset(){playButton.textContent='▶ Play article';status.textContent='Prefer listening? Hear the full article read aloud.';paused=false;}
+ function reset(){playButton.textContent='▶ Play article';pauseButton.disabled=true;status.textContent='Prefer listening? Hear the full article read aloud.';paused=false;}
  playButton.addEventListener('click',function(){
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){status.textContent='Audio playback is not supported by this browser.';return;}
-  if(window.speechSynthesis.speaking&&!paused){window.speechSynthesis.pause();paused=true;playButton.textContent='▶ Resume article';status.textContent='Paused';return;}
-  if(paused){window.speechSynthesis.resume();paused=false;playButton.textContent='Ⅱ Pause article';status.textContent='Reading article aloud…';return;}
+  if(paused){window.speechSynthesis.resume();paused=false;playButton.textContent='▶ Play article';pauseButton.disabled=false;status.textContent='Reading article aloud…';return;}
+  if(window.speechSynthesis.speaking){return;}
   window.speechSynthesis.cancel();
   const speech=new SpeechSynthesisUtterance(document.getElementById('article-copy').innerText.trim());
   speech.lang='en-TT';speech.rate=.96;
   const voices=window.speechSynthesis.getVoices();
   const voice=voices.find(v=>/^en-TT$/i.test(v.lang))||voices.find(v=>/^en-GB/i.test(v.lang))||voices.find(v=>/^en-US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
   if(voice){speech.voice=voice;speech.lang=voice.lang;}
-  speech.onstart=function(){playButton.textContent='Ⅱ Pause article';status.textContent='Reading article aloud…';};
+  speech.onstart=function(){pauseButton.disabled=false;status.textContent='Reading article aloud…';};
   speech.onend=reset;speech.onerror=reset;
-  playButton.textContent='Ⅱ Pause article';status.textContent='Starting audio…';
+  pauseButton.disabled=false;status.textContent='Starting audio…';
   window.speechSynthesis.speak(speech);
+ });
+ pauseButton.addEventListener('click',function(){
+  if(window.speechSynthesis.speaking&&!window.speechSynthesis.paused){window.speechSynthesis.pause();paused=true;status.textContent='Audio paused.';}
  });
  window.addEventListener('pagehide',function(){window.speechSynthesis.cancel();});
 })();
