@@ -108,7 +108,7 @@
     var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
     if (!link) return;
     var href = link.href || '';
-    if (/^https?:\\/\\/(wa\\.me|api\\.whatsapp\\.com)\\//i.test(href)) {
+    if (href.startsWith('https://wa.me/') || href.startsWith('https://api.whatsapp.com/')) {
       send('whatsapp_clicked', { link_url: href });
     }
   }, true);
