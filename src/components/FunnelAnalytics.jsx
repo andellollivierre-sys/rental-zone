@@ -136,6 +136,7 @@ export default function FunnelAnalytics() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [events, setEvents] = useState([]);
+  const [guideEvents, setGuideEvents] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [bookingWarning, setBookingWarning] = useState('');
 
@@ -159,7 +160,10 @@ export default function FunnelAnalytics() {
 
       if (eventResult.error) throw eventResult.error;
 
-      setEvents(eventResult.data || []);
+      const allEvents = eventResult.data || [];
+      const isGuideEvent = (event) => String(event.page || '').split('?')[0].startsWith('/articles/');
+      setGuideEvents(allEvents.filter(isGuideEvent));
+      setEvents(allEvents.filter((event) => !isGuideEvent(event)));
 
       if (bookingResult.error) {
         setBookings([]);
@@ -181,6 +185,24 @@ export default function FunnelAnalytics() {
   useEffect(() => {
     fetchAnalytics();
   }, [fetchAnalytics]);
+
+  const guidePageGroups = guideEvents.reduce((result, event) => {
+    const page = String(event.page || '(page not recorded)').split('?')[0];
+    if (!result[page]) result[page] = { views: 0, whatsapp: 0, sessions: new Set(), sources: new Set(), campaigns: new Set() };
+    const group = result[page];
+    if (event.event === 'viewed_landing_page') group.views += 1;
+    if (event.event === 'whatsapp_clicked') group.whatsapp += 1;
+    if (event.session_id) group.sessions.add(event.session_id);
+    group.sources.add(sourceName(event));
+    if (event.utm_campaign) group.campaigns.add(event.utm_campaign);
+    return result;
+  }, {});
+  const guideRows = Object.entries(guidePageGroups)
+    .map(([page, data]) => [page, String(data.sessions.size), String(data.views), String(data.whatsapp), [...data.sources].join(', '), [...data.campaigns].join(', ') || '—'])
+    .sort((a, b) => Number(b[1]) - Number(a[1]));
+  const guideVisitCount = guideEvents.filter((event) => event.event === 'viewed_landing_page').length;
+  const guideWhatsappCount = guideEvents.filter((event) => event.event === 'whatsapp_clicked').length;
+  const guideSessionCount = uniqueSessions(guideEvents, ['viewed_landing_page', 'whatsapp_clicked']);
 
   const landingSessions = uniqueSessions(events, [
     'session_started',
@@ -432,6 +454,19 @@ export default function FunnelAnalytics() {
           {bookingWarning}
         </div>
       )}
+
+      <section style={{ ...panelStyle, border: '2px solid #c7d2fe' }}>
+        <h3 style={{ margin: '0 0 6px', fontSize: 17 }}>Guide Performance — Separate Report</h3>
+        <p style={{ margin: '0 0 14px', color: '#64748b', fontSize: 12 }}>
+          Article directory and individual /articles/ pages only. Guide visits and WhatsApp clicks are excluded from the main website funnel below.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10, marginBottom: 14 }}>
+          <Metric label="Guide sessions" value={guideSessionCount} />
+          <Metric label="Guide page views" value={guideVisitCount} />
+          <Metric label="Guide WhatsApp clicks" value={guideWhatsappCount} />
+        </div>
+        <DataTable headers={['Guide page', 'Sessions', 'Views', 'WhatsApp clicks', 'Traffic sources', 'Campaigns']} rows={guideRows} emptyMessage="No guide activity recorded yet." />
+      </section>
 
       <div style={{
         display: 'grid',
